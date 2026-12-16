@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fbf4f3">
+<title>Un detalle para ti 🌷</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+:root {
+  --cream: #fbf5f1;
+  --pink: #efd5d8;
+  --rose: #b66d7e;
+  --wine: #743c50;
+  --text: #654b50;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 30px 18px;
+  overflow-x: hidden;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 15% 15%, #fff 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 85%, #efd4db 0%, transparent 45%),
+    linear-gradient(135deg, #fcf6f2, #f8e8e9);
+}
+
+/* Fondo decorativo */
+
+.background-circle {
+  position: fixed;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  border: 1px solid #ffffff80;
+  pointer-events: none;
+  animation: breathe 8s ease-in-out infinite alternate;
+}
+
+.circle-one {
+  top: -180px;
+  left: -130px;
+}
+
+.circle-two {
+  bottom: -200px;
+  right: -100px;
+  width: 430px;
+  height: 430px;
+  animation-delay: 2s;
+}
+
+@keyframes breathe {
+  from { transform: scale(1); opacity: .35; }
+  to { transform: scale(1.12); opacity: .8; }
+}
+
+/* Tarjeta principal */
+
+.card {
+  position: relative;
+  width: min(100%, 510px);
+  padding: 48px 35px 40px;
+  text-align: center;
+  border: 1px solid #ffffffd9;
+  border-radius: 30px;
+  background: rgba(255,255,255,.72);
+  box-shadow:
+    0 25px 80px rgba(119,65,81,.10),
+    0 5px 20px rgba(119,65,81,.04);
+  animation: cardEnter 1.1s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(35px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Encabezado */
+
+.top-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border-radius: 30px;
+  background: #f9edef;
+  color: #a66a7b;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.top-label::before,
+.top-label::after {
+  content: "✧";
+  font-size: 12px;
+}
+
+h1 {
+  margin-top: 25px;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(38px, 9vw, 54px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--wine);
+}
+
+h1 span {
+  font-style: italic;
+  color: var(--rose);
+}
+
+/* Separador */
+
+.separator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin: 20px auto;
+  color: #c58c9a;
+  font-size: 13px;
+}
+
+.separator::before,
+.separator::after {
+  content: "";
+  width: 48px;
+  height: 1px;
+  background: #ead3d7;
+}
+
+/* Flores */
+
+.flower-container {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 165px;
+  margin: 12px 0;
+}
+
+.flower-glow {
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f7e3e5 0%, #f9eff0 60%, transparent 75%);
+  animation: glow 4s ease-in-out infinite alternate;
+}
+
+.bouquet {
+  position: relative;
+  font-size: 100px;
+  filter: drop-shadow(0 12px 12px #9b52632c);
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
+}
+
+@keyframes glow {
+  from { transform: scale(.9); opacity: .6; }
+  to { transform: scale(1.1); opacity: 1; }
+}
+
+/* Mensaje */
+
+.message {
+  max-width: 370px;
+  margin: 15px auto 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  line-height: 1.9;
+  color: #765c62;
+}
+
+.message strong {
+  color: #a65d72;
+  font-weight: 500;
+}
+
+/* Corazón */
+
+.heart {
+  display: inline-block;
+  margin-top: 24px;
+  font-size: 23px;
+  color: #c77c90;
+  animation: heartbeat 2s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.2); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+}
+
+/* Firma */
+
+.signature {
+  margin-top: 12px;
+  font-family: 'Playfair Display', serif;
+  font-size: 21px;
+  font-style: italic;
+  color: var(--wine);
+}
+
+/* Botón */
+
+.reveal-button {
+  margin-top: 28px;
+  padding: 13px 25px;
+  border: 1px solid #d9aab5;
+  border-radius: 30px;
+  background: transparent;
+  color: #9d6173;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+.reveal-button:hover {
+  background: #a9657a;
+  color: white;
+  border-color: #a9657a;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #a9657a30;
+}
+
+/* Mensaje oculto */
+
+.hidden-message {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height .7s ease, opacity .7s ease, margin .7s ease;
+}
+
+.hidden-message.show {
+  max-height: 150px;
+  opacity: 1;
+  margin-top: 22px;
+}
+
+.hidden-message p {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.8;
+  color: #a45e73;
+}
+
+/* Pie */
+
+.footer {
+  margin-top: 32px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #bd919d;
+}
+
+/* Pétalos flotantes */
+
+.petal {
+  position: fixed;
+  top: -35px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: falling linear infinite;
+}
+
+@keyframes falling {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% { opacity: .55; }
+  85% { opacity: .4; }
+  100% {
+    transform: translate3d(45px, 110vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Adaptación móvil */
+
+@media (max-width: 480px) {
+  .card {
+    padding: 38px 23px 32px;
+    border-radius: 25px;
+  }
+
+  .message {
+    font-size: 17px;
+  }
+
+  .flower-container {
+    height: 145px;
+  }
+
+  .bouquet {
+    font-size: 88px;
+  }
+}
+
+/* Accesibilidad */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-circle circle-one"></div>
+<div class="background-circle circle-two"></div>
+
+<main class="card">
+
+  <div class="top-label">
+    Un detalle especial
+  </div>
+
+  <h1>Para <span>ti</span> 🌷</h1>
+
+  <div class="separator">✿</div>
+
+  <div class="flower-container">
+    <div class="flower-glow"></div>
+    <div class="bouquet" aria-label="Ramo de flores">💐</div>
+  </div>
+
+  <p class="message">
+    No hacen falta ocasiones especiales para recordarte
+    lo <strong>maravillosa que eres.</strong>
+    Estas flores son un pequeño detalle para sacarte
+    una sonrisa y recordarte que hay alguien que
+    piensa en ti con mucho cariño.
+  </p>
+
+  <div class="heart">♥</div>
+
+  <p class="signature">
+    Con mucho cariño.
+  </p>
+
+  <button class="reveal-button" id="revealButton"
+          aria-expanded="false" aria-controls="hiddenMessage">
+    Un pequeño secreto ✨
+  </button>
+
+  <div class="hidden-message" id="hiddenMessage">
+    <p>
+      Ojalá nunca te falten motivos para sonreír,
+      personas que te valoren y momentos
+      que hagan florecer tu corazón. 🌸
+    </p>
+  </div>
+
+  <div class="footer">
+    QUE ESTE DÍA FLOREZCA PARA TI
+  </div>
+
+</main>
+
+<script>
+/* Pétalos animados */
+
+const symbols = ["🌸", "🌷", "✿", "♡"];
+const totalPetals = 12;
+
+for (let i = 0; i < totalPetals; i++) {
+  const petal = document.createElement("span");
+
+  petal.className = "petal";
+  petal.textContent = symbols[i % symbols.length];
+
+  petal.style.left = Math.random() * 100 + "vw";
+  petal.style.fontSize = (12 + Math.random() * 12) + "px";
+  petal.style.animationDuration = (10 + Math.random() * 9) + "s";
+  petal.style.animationDelay = (-Math.random() * 18) + "s";
+
+  document.body.appendChild(petal);
+}
+
+/* Revelar mensaje */
+
+const button = document.getElementById("revealButton");
+const hiddenMessage = document.getElementById("hiddenMessage");
+
+button.addEventListener("click", () => {
+  const isOpen = hiddenMessage.classList.toggle("show");
+
+  button.textContent = isOpen
+    ? "Cerrar mensajito ♡"
+    : "Un pequeño secreto ✨";
+
+  button.setAttribute("aria-expanded", String(isOpen));
+});
+</script>
+
+</body>
+</html>
