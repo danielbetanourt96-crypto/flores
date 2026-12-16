@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle Floral — De parte de Andrés</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest-deep: #13221c;
+      --forest-card: #182b23;
+      --forest-dark: #0e1a15;
+      --ivory-warm: #faf6f0;
+      --ivory-paper: #f4ede2;
+      --champagne-gold: #d4af6a;
+      --champagne-light: #edd39e;
+      --champagne-soft: rgba(212, 175, 106, 0.22);
+      --text-light: #f8f5ef;
+      --text-muted-light: #b9c4be;
+      --text-dark: #1d2c25;
+      --text-muted-dark: #54665d;
+      --font-serif: "Playfair Display", Georgia, serif;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(212, 175, 106, 0.12), transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(45, 86, 68, 0.24), transparent 50%),
+        var(--forest-deep);
+      font-family: var(--font-sans);
+      color: var(--text-light);
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Contenedor de pétalos animados */
+    #petals-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      opacity: 0;
+      pointer-events: none;
+      animation: fallAndSway var(--duration, 7s) ease-in-out forwards;
+    }
+
+    @keyframes fallAndSway {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -20px, 0) rotate(0deg) scale(0.85);
+      }
+      12% {
+        opacity: 0.85;
+      }
+      50% {
+        transform: translate3d(var(--sway-x, 35px), 50vh, 0) rotate(180deg) scale(1);
+      }
+      88% {
+        opacity: 0.75;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--sway-x, 35px) * -0.6), 106vh, 0) rotate(340deg) scale(0.9);
+      }
+    }
+
+    /* Escena 3D */
+    .scene {
+      perspective: 1600px;
+      width: 100%;
+      max-width: 460px;
+      z-index: 10;
+    }
+
+    .card-wrapper {
+      position: relative;
+      width: 100%;
+      transition: transform 0.25s ease-out;
+      transform-style: preserve-3d;
+    }
+
+    .card-flipper {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-flipper.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    /* Caras compartidas */
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 24px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* ================= CARA FRONTAL ================= */
+    .card-front {
+      background: linear-gradient(155deg, var(--forest-card) 0%, var(--forest-dark) 100%);
+      border: 1px solid rgba(212, 175, 106, 0.32);
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Marco interior fino dorado */
+    .card-front::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(212, 175, 106, 0.22);
+      pointer-events: none;
+    }
+
+    /* Halo luminoso ambiental */
+    .card-glow {
+      position: absolute;
+      top: -70px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 260px;
+      height: 200px;
+      background: radial-gradient(circle, var(--champagne-soft), transparent 70%);
+      pointer-events: none;
+    }
+
+    .front-header {
+      text-align: center;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--champagne-gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 106, 0.08);
+      border: 1px solid rgba(212, 175, 106, 0.25);
+    }
+
+    /* Ilustración botánica SVG */
+    .botanical-art {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px 0 4px;
+      z-index: 1;
+    }
+
+    .botanical-art svg {
+      width: 148px;
+      height: 128px;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
+    }
+
+    .front-body {
+      text-align: center;
+      z-index: 1;
+      padding: 0 6px;
+    }
+
+    .front-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 4.8vw, 1.92rem);
+      font-weight: 600;
+      line-height: 1.24;
+      color: var(--text-light);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .front-subtitle {
+      font-size: 0.9rem;
+      line-height: 1.58;
+      color: var(--text-muted-light);
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .front-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 1;
+      padding-top: 14px;
+      border-top: 1px solid rgba(212, 175, 106, 0.16);
+    }
+
+    .sender-tag {
+      font-size: 0.85rem;
+      color: var(--text-muted-light);
+      letter-spacing: 0.02em;
+    }
+
+    .sender-tag strong {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--champagne-light);
+      margin-left: 4px;
+    }
+
+    /* Botón principal con brillo suave */
+    .btn-reveal {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 290px;
+      padding: 13px 22px;
+      border: 1px solid rgba(237, 211, 158, 0.55);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #dfbe7d 0%, #c49b52 100%);
+      color: #13221c;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(212, 175, 106, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-reveal::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -85%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.55),
+        transparent
+      );
+      transform: skewX(-22deg);
+      animation: buttonSheen 4.2s infinite ease-in-out;
+    }
+
+    @keyframes buttonSheen {
+      0%, 60% {
+        left: -85%;
+      }
+      100% {
+        left: 145%;
+      }
+    }
+
+    .btn-reveal:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(212, 175, 106, 0.38);
+      filter: brightness(1.04);
+    }
+
+    .btn-reveal:active {
+      transform: translateY(0);
+    }
+
+    /* ================= CARA POSTERIOR (NOTA OCULTA) ================= */
+    .card-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at top right, rgba(212, 175, 106, 0.14), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(19, 34, 28, 0.05), transparent 55%),
+        linear-gradient(165deg, var(--ivory-warm) 0%, var(--ivory-paper) 100%);
+      color: var(--text-dark);
+      border: 2px solid var(--champagne-gold);
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.55),
+        inset 0 0 30px rgba(212, 175, 106, 0.12);
+    }
+
+    /* Doble marco tipo papelería fina */
+    .card-back::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 15px;
+      border: 1px solid rgba(182, 142, 74, 0.42);
+      pointer-events: none;
+    }
+
+    .back-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 1;
+    }
+
+    .wax-seal {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 30%, #e4c382, #b98e43);
+      color: var(--forest-deep);
+      box-shadow:
+        0 6px 14px rgba(185, 142, 67, 0.35),
+        inset 0 1px 2px rgba(255, 255, 255, 0.6);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .back-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #9b7634;
+    }
+
+    .back-message-box {
+      z-index: 1;
+      text-align: center;
+      padding: 12px 10px;
+    }
+
+    .quote-ornament {
+      font-family: var(--font-serif);
+      font-size: 2.2rem;
+      line-height: 0.6;
+      color: var(--champagne-gold);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .hidden-message {
+      font-family: var(--font-serif);
+      font-size: clamp(1.12rem, 3.8vw, 1.32rem);
+      line-height: 1.65;
+      color: var(--text-dark);
+      font-weight: 500;
+      margin-bottom: 22px;
+    }
+
+    .signature-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signature-divider {
+      width: 48px;
+      height: 1px;
+      background: var(--champagne-gold);
+      margin-bottom: 4px;
+    }
+
+    .signature-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #13221c;
+    }
+
+    .back-footer {
+      display: flex;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid rgba(29, 44, 37, 0.25);
+      color: var(--text-muted-dark);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-back:hover {
+      background: rgba(19, 34, 28, 0.06);
+      color: var(--forest-deep);
+      border-color: var(--forest-deep);
+    }
+
+    /* Ajustes responsivos para pantallas pequeñas */
+    @media (max-width: 420px) {
+      .card-flipper {
+        min-height: 510px;
+      }
+
+      .card-face {
+        padding: 26px 22px;
+        border-radius: 20px;
+      }
+
+      .botanical-art svg {
+        width: 124px;
+        height: 108px;
+      }
+
+      .front-subtitle {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Capa de pétalos suaves -->
+  <div id="petals-container" aria-hidden="true"></div>
+
+  <main class="scene">
+    <div class="card-wrapper" id="cardWrapper">
+      <div class="card-flipper" id="cardFlipper">
+
+        <!-- ================= PORTADA DE LA TARJETA ================= -->
+        <section class="card-face card-front" aria-label="Portada de tarjeta floral">
+          <div class="card-glow"></div>
+
+          <header class="front-header">
+            <span class="eyebrow">DETALLE FLORAL • PARA TI</span>
+          </header>
+
+          <!-- Ilustración botánica minimalista dorada en SVG -->
+          <div class="botanical-art" aria-hidden="true">
+            <svg viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Tallo principal curvo -->
+              <path d="M90 138C90 105 84 74 96 36" stroke="#D4AF6A" stroke-width="1.5" stroke-linecap="round"/>
+              <!-- Tallo secundario izquierdo -->
+              <path d="M88 102C72 90 58 76 50 56" stroke="#D4AF6A" stroke-width="1.3" stroke-linecap="round"/>
+              <!-- Tallo secundario derecho -->
+              <path d="M90 86C106 76 122 65 132 48" stroke="#D4AF6A" stroke-width="1.3" stroke-linecap="round"/>
+
+              <!-- Hojas delicadas -->
+              <path d="M88 114C74 114 63 106 60 95C72 95 83 102 88 114Z" stroke="#D4AF6A" stroke-width="1.2" fill="rgba(212, 175, 106, 0.12)"/>
+              <path d="M91 96C105 95 117 87 120 76C108 76 97 84 91 96Z" stroke="#D4AF6A" stroke-width="1.2" fill="rgba(212, 175, 106, 0.12)"/>
+              <path d="M68 78C56 76 47 68 45 58C56 59 64 66 68 78Z" stroke="#D4AF6A" stroke-width="1.1"/>
+
+              <!-- Flor principal superior -->
+              <g transform="translate(96, 32)">
+                <path d="M0 -18C5 -10 5 -4 0 0C-5 -4 -5 -10 0 -18Z" stroke="#EDD39E" stroke-width="1.3" fill="rgba(212, 175, 106, 0.18)"/>
+                <path d="M17 -6C10 1 4 2 0 0C3 -5 9 -8 17 -6Z" stroke="#EDD39E" stroke-width="1.3" fill="rgba(212, 175, 106, 0.18)"/>
+                <path d="M11 15C3 11 0 5 0 0C5 1 10 6 11 15Z" stroke="#EDD39E" stroke-width="1.3" fill="rgba(212, 175, 106, 0.18)"/>
+                <path d="M-11 15C-10 6 -5 1 0 0C0 5 -3 11 -11 15Z" stroke="#EDD39E" stroke-width="1.3" fill="rgba(212, 175, 106, 0.18)"/>
+                <path d="M-17 -6C-9 -8 -3 -5 0 0C-4 2 -10 1 -17 -6Z" stroke="#EDD39E" stroke-width="1.3" fill="rgba(212, 175, 106, 0.18)"/>
+                <circle cx="0" cy="0" r="3" fill="#EDD39E"/>
+              </g>
+
+              <!-- Capullo izquierdo -->
+              <g transform="translate(49, 52) rotate(-28)">
+                <path d="M0 -12C5 -6 5 2 0 6C-5 2 -5 -6 0 -12Z" stroke="#D4AF6A" stroke-width="1.2" fill="rgba(212, 175, 106, 0.15)"/>
+                <circle cx="0" cy="-2" r="1.8" fill="#D4AF6A"/>
+              </g>
+
+              <!-- Capullo derecho -->
+              <g transform="translate(134, 45) rotate(32)">
+                <path d="M0 -11C4 -5 4 2 0 5C-4 2 -4 -5 0 -11Z" stroke="#D4AF6A" stroke-width="1.2" fill="rgba(212, 175, 106, 0.15)"/>
+                <circle cx="0" cy="-2" r="1.8" fill="#D4AF6A"/>
+              </g>
+
+              <!-- Destellos dorados sutiles -->
+              <circle cx="66" cy="30" r="1.5" fill="#EDD39E" opacity="0.8"/>
+              <circle cx="124" cy="24" r="1.2" fill="#EDD39E" opacity="0.7"/>
+              <circle cx="114" cy="108" r="1.5" fill="#EDD39E" opacity="0.6"/>
+            </svg>
+          </div>
+
+          <div class="front-body">
+            <h1 class="front-title">Un detalle pensado para florecer contigo</h1>
+            <p class="front-subtitle">
+              Acompañando este arreglo floral elegido especialmente para alegrar tu día.
+            </p>
+          </div>
+
+          <footer class="front-footer">
+            <p class="sender-tag">De parte de: <strong>Andrés</strong></p>
+
+            <button type="button" class="btn-reveal" id="revealBtn">
+              <!-- Icono carta/sello -->
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <span>Descubrir mensaje oculto</span>
+            </button>
+          </footer>
+        </section>
+
+        <!-- ================= INTERIOR: MENSAJE OCULTO ================= -->
+        <section class="card-face card-back" aria-label="Mensaje oculto de Andrés" aria-hidden="true" id="cardBack">
+          <header class="back-header">
+            <div class="wax-seal" aria-hidden="true">A</div>
+            <span class="back-label">Nota Personal</span>
+          </header>
+
+          <div class="back-message-box">
+            <span class="quote-ornament" aria-hidden="true">“</span>
+            <p class="hidden-message">
+              Que cada flor te recuerde lo especial que eres. Quería sorprenderte con este pequeño detalle para sacarte una sonrisa hoy y siempre.
+            </p>
+
+            <div class="signature-block">
+              <div class="signature-divider"></div>
+              <p class="signature-text">Con cariño, Andrés</p>
+            </div>
+          </div>
+
+          <footer class="back-footer">
+            <button type="button" class="btn-back" id="backBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"/>
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+              </svg>
+              <span>Volver a la portada</span>
+            </button>
+          </footer>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const cardWrapper = document.getElementById("cardWrapper");
+      const cardFlipper = document.getElementById("cardFlipper");
+      const cardBack = document.getElementById("cardBack");
+      const revealBtn = document.getElementById("revealBtn");
+      const backBtn = document.getElementById("backBtn");
+      const petalsContainer = document.getElementById("petals-container");
+
+      let isFlipped = false;
+
+      // Genera pétalos delicados en tonos champán, marfil y rosa empolvado suave
+      function spawnPetals(count = 22) {
+        const colors = ["#e8c682", "#f6e7cb", "#dfb578", "#f3d7c6"];
+
+        for (let i = 0; i < count; i++) {
+          const petal = document.createElement("div");
+          petal.className = "petal";
+
+          const size = Math.random() * 10 + 10; // entre 10px y 20px
+          const leftPos = Math.random() * 100; // porcentaje horizontal
+          const delay = Math.random() * 1.4; // retraso escalonado
+          const duration = Math.random() * 3.5 + 5.5; // entre 5.5s y 9s
+          const swayX = (Math.random() - 0.5) * 120; // oscilación lateral
+          const color = colors[Math.floor(Math.random() * colors.length)];
+
+          petal.style.left = `${leftPos}vw`;
+          petal.style.animationDelay = `${delay}s`;
+          petal.style.setProperty("--duration", `${duration}s`);
+          petal.style.setProperty("--sway-x", `${swayX}px`);
+
+          petal.innerHTML = `
+            <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C17 7 19 13 12 22C5 13 7 7 12 2Z" fill="${color}" fill-opacity="0.78"/>
+            </svg>
+          `;
+
+          petalsContainer.appendChild(petal);
+
+          // Limpiar el nodo del DOM al finalizar su caída
+          setTimeout(() => {
+            petal.remove();
+          }, (duration + delay) * 1000 + 200);
+        }
+      }
+
+      // Descubrir mensaje oculto
+      revealBtn.addEventListener("click", () => {
+        isFlipped = true;
+        cardFlipper.classList.add("is-flipped");
+        cardBack.setAttribute("aria-hidden", "false");
+        cardWrapper.style.transform = "rotateX(0deg) rotateY(0deg)";
+        spawnPetals(24);
+      });
+
+      // Volver a la portada
+      backBtn.addEventListener("click", () => {
+        isFlipped = false;
+        cardFlipper.classList.remove("is-flipped");
+        cardBack.setAttribute("aria-hidden", "true");
+      });
+
+      // Efecto tilt sutil en escritorio al mover el ratón
+      cardWrapper.addEventListener("mousemove", (e) => {
+        if (window.matchMedia("(pointer: coarse)").matches) return;
+
+        const rect = cardWrapper.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateX = ((y - centerY) / centerY) * -4;
+        const rotateY = ((x - centerX) / centerX) * 4;
+
+        cardWrapper.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+
+      cardWrapper.addEventListener("mouseleave", () => {
+        cardWrapper.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    });
+  </script>
+</body>
+</html>
