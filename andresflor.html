@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle Floral – De parte de Andrés</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest-deep: #13221c;
+      --forest-card: #182b23;
+      --forest-dark: #0e1a15;
+      --ivory-warm: #faf6f0;
+      --ivory-paper: #f4ede2;
+      --champagne-gold: #d4af6a;
+      --champagne-light: #edd39e;
+      --champagne-soft: rgba(212, 175, 106, 0.22);
+      --text-light: #f8f5ef;
+      --text-muted-light: #b9c4be;
+      --ink-dark: #1d2b25;
+      --ink-muted: #52615a;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(212, 175, 106, 0.12), transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(35, 66, 53, 0.55), transparent 55%),
+        var(--forest-deep);
+      color: var(--text-light);
+      overflow-x: hidden;
+    }
+
+    /* Capa de pétalos (nunca bloquea clics) */
+    .petals-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .petal {
+      position: absolute;
+      top: -30px;
+      width: 14px;
+      height: 18px;
+      border-radius: 70% 10% 70% 10%;
+      opacity: 0.85;
+      pointer-events: none;
+      animation: fallPetal linear forwards;
+    }
+
+    @keyframes fallPetal {
+      0% {
+        transform: translate3d(0, -10px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Escena 3D */
+    .scene {
+      width: 100%;
+      max-width: 460px;
+      perspective: 1400px;
+      z-index: 10;
+    }
+
+    .card-inner {
+      display: grid;
+      width: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      grid-area: 1 / 1;
+      position: relative;
+      border-radius: 24px;
+      padding: 32px 28px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 500px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.48);
+    }
+
+    /* Control estricto de interacción por cara */
+    .card-front {
+      background: linear-gradient(155deg, var(--forest-card) 0%, var(--forest-dark) 100%);
+      border: 1px solid rgba(212, 175, 106, 0.35);
+      transform: rotateY(0deg);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .card-back {
+      background: linear-gradient(160deg, var(--ivory-warm) 0%, var(--ivory-paper) 100%);
+      color: var(--ink-dark);
+      border: 1px solid rgba(212, 175, 106, 0.55);
+      transform: rotateY(180deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card-inner.is-flipped .card-front {
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card-inner.is-flipped .card-back {
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    /* Marcos y brillos decorativos sin bloquear clics */
+    .card-front::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(212, 175, 106, 0.2);
+      pointer-events: none;
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(182, 142, 72, 0.28);
+      pointer-events: none;
+    }
+
+    .card-glow {
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, var(--champagne-soft), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Cabecera portada */
+    .front-header {
+      text-align: center;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--champagne-gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 106, 0.1);
+      border: 1px solid rgba(212, 175, 106, 0.28);
+    }
+
+    /* Centro portada */
+    .front-body {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 2;
+    }
+
+    .botanical-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(212, 175, 106, 0.1);
+      border: 1px solid rgba(212, 175, 106, 0.32);
+      color: var(--champagne-light);
+    }
+
+    .front-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.85rem, 5vw, 2.3rem);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text-light);
+    }
+
+    .front-title em {
+      font-style: italic;
+      color: var(--champagne-light);
+      font-weight: 500;
+    }
+
+    .front-subtitle {
+      max-width: 320px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text-muted-light);
+    }
+
+    .sender-box {
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(212, 175, 106, 0.22);
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .sender-label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--champagne-gold);
+      margin-bottom: 4px;
+    }
+
+    .sender-name {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text-light);
+      letter-spacing: 0.02em;
+    }
+
+    /* Botones */
+    .btn {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-family: "Inter", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-gold {
+      border: none;
+      color: var(--forest-dark);
+      background: linear-gradient(135deg, var(--champagne-light) 0%, var(--champagne-gold) 100%);
+      box-shadow: 0 10px 24px rgba(212, 175, 106, 0.28);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(212, 175, 106, 0.4);
+    }
+
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+
+    .btn-outline-dark {
+      background: transparent;
+      color: var(--ink-dark);
+      border: 1.5px solid rgba(29, 43, 37, 0.28);
+    }
+
+    .btn-outline-dark:hover {
+      background: rgba(29, 43, 37, 0.06);
+      border-color: var(--ink-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-dark:active {
+      transform: translateY(0);
+    }
+
+    /* Cara trasera (Mensaje oculto) */
+    .back-header {
+      text-align: center;
+      z-index: 2;
+    }
+
+    .back-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #9b7738;
+    }
+
+    .back-divider {
+      width: 48px;
+      height: 1px;
+      background: rgba(155, 119, 56, 0.45);
+      margin: 12px auto 0;
+    }
+
+    .back-body {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      z-index: 2;
+      padding: 0 6px;
+    }
+
+    .quote-mark {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 2.6rem;
+      line-height: 0.8;
+      color: #c59b4f;
+      opacity: 0.75;
+    }
+
+    .secret-message {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.12rem, 3.8vw, 1.28rem);
+      line-height: 1.65;
+      color: var(--ink-dark);
+      font-weight: 500;
+    }
+
+    .signature-block {
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .signature-note {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .signature-name {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--forest-deep);
+    }
+
+    @media (max-width: 420px) {
+      .card-face {
+        padding: 26px 20px;
+        min-height: 470px;
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
+
+  <main class="scene">
+    <div class="card-inner" id="floralCard">
+      <!-- PORTADA -->
+      <section class="card-face card-front" aria-label="Portada de tarjeta floral">
+        <div class="card-glow"></div>
+
+        <header class="front-header">
+          <span class="eyebrow">Detalle Floral</span>
+        </header>
+
+        <div class="front-body">
+          <div class="botanical-emblem" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m7.5 0a4.5 4.5 0 1 1-4.5 4.5m4.5-4.5H15m-3 4.5V15"/>
+              <circle cx="12" cy="12" r="2"/>
+            </svg>
+          </div>
+
+          <h1 class="front-title">
+            Un jardín pensado <em>para ti</em>
+          </h1>
+
+          <p class="front-subtitle">
+            Estas flores llevan consigo una dedicatoria especial guardada en su interior.
+          </p>
+
+          <div class="sender-box">
+            <span class="sender-label">De parte de</span>
+            <p class="sender-name">Andrés</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-gold" id="openMessageBtn">
+          <span>Descubrir mensaje oculto</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </button>
+      </section>
+
+      <!-- MENSAJE OCULTO (REVERSO) -->
+      <section class="card-face card-back" aria-label="Mensaje oculto de Andrés">
+        <header class="back-header">
+          <p class="back-eyebrow">Nota Personal · Para Ti</p>
+          <div class="back-divider"></div>
+        </header>
+
+        <div class="back-body">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <p class="secret-message">
+            Quise enviarte estas flores para recordarte lo especial que eres y la alegría que traes a cada momento. Que su aroma y su color iluminen tu día hoy y siempre.
+          </p>
+
+          <div class="signature-block">
+            <span class="signature-note">Con todo mi cariño,</span>
+            <p class="signature-name">Andrés</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-outline-dark" id="closeMessageBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"/>
+            <path d="m12 19-7-7 7-7"/>
+          </svg>
+          <span>Volver a la portada</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const floralCard = document.getElementById("floralCard");
+    const openMessageBtn = document.getElementById("openMessageBtn");
+    const closeMessageBtn = document.getElementById("closeMessageBtn");
+    const petalsLayer = document.getElementById("petalsLayer");
+
+    function launchPetals() {
+      const colors = ["#e8b4b8", "#f3d5d8", "#d4af6a", "#edd39e", "#e5989b"];
+      const totalPetals = 24;
+
+      for (let i = 0; i < totalPetals; i++) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+
+        const left = Math.random() * 100;
+        const duration = 3.2 + Math.random() * 2.5;
+        const delay = Math.random() * 0.7;
+        const drift = (Math.random() - 0.5) * 140;
+        const size = 11 + Math.random() * 8;
+
+        petal.style.left = `${left}vw`;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 1.25}px`;
+        petal.style.background = colors[Math.floor(Math.random() * colors.length)];
+        petal.style.animationDuration = `${duration}s`;
+        petal.style.animationDelay = `${delay}s`;
+        petal.style.setProperty("--drift", `${drift}px`);
+
+        petalsLayer.appendChild(petal);
+
+        setTimeout(() => {
+          petal.remove();
+        }, (duration + delay) * 1000 + 200);
+      }
+    }
+
+    openMessageBtn.addEventListener("click", () => {
+      floralCard.classList.add("is-flipped");
+      launchPetals();
+    });
+
+    closeMessageBtn.addEventListener("click", () => {
+      floralCard.classList.remove("is-flipped");
+    });
+  </script>
+</body>
+</html>
